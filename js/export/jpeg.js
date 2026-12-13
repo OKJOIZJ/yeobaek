@@ -184,7 +184,6 @@ export function parseJpeg(bytes, { decode = false } = {}) {
   let frame = null;
   let resetInterval = 0;
   let adobeTransform = null;
-  let jfif = false;
   let exif = { orientation: 1, dateTimeOriginal: null, offsetTimeOriginal: null };
   const iccChunks = [];
   let pos = 2;
@@ -286,7 +285,6 @@ export function parseJpeg(bytes, { decode = false } = {}) {
         if (marker >= 0xe0 && marker <= 0xef) {
           const data = bytes.subarray(start, end);
           app.push({ marker, data });
-          if (marker === 0xe0 && findAscii(data.subarray(0, 5), 'JFIF')) jfif = true;
           if (marker === 0xe1 && findAscii(data.subarray(0, 4), 'Exif')) exif = parseExif(data);
           if (marker === 0xe2 && findAscii(data.subarray(0, 11), 'ICC_PROFILE')) {
             iccChunks.push({ seq: data[12], data: data.subarray(14) });
@@ -306,7 +304,7 @@ export function parseJpeg(bytes, { decode = false } = {}) {
   let color = 'ycc';
   if (frame.components.length === 1) color = 'gray';
   else if (adobeTransform === 0 || (ids[0] === 82 && ids[1] === 71 && ids[2] === 66)) color = 'rgb';
-  return { frame, qt, qtPrecision, app, jfif, exif, icc, iccSpace: iccSpace(icc), color };
+  return { frame, qt, qtPrecision, app, exif, icc, iccSpace: iccSpace(icc), color };
 }
 
 // Header-only look at a file, for deciding on the main thread whether the
